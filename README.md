@@ -5,7 +5,7 @@ it display attendance of the class and its shows attendance percentage below 75%
   <div class="cards">
     <div class="card">
       <span class="label">Candidate one</span>
-      <h3>Vijay Kondragunta</h3>
+      <h3>Vijay kiran Kondragunta</h3>
       <p>Scholar number: 26U010126</p>
     </div>
     <div class="card">
