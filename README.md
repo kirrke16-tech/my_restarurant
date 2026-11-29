@@ -1,4 +1,4 @@
-# Attendance_Tracker
+
 it display attendance of the class and its shows attendance percentage below 75%
 <section class="candidates">
   <p class="course">FoCP (CSE-1003)</p>
