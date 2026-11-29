@@ -1,6 +1,31 @@
 # Attendance_Tracker
 it display attendance of the class and its shows attendance percentage below 75%
+<section class="candidates">
+  <p class="course">FoCP (CSE-1003)</p>
+  <div class="cards">
+    <div class="card">
+      <span class="label">Candidate one</span>
+      <h3>Vijay Kondragunta</h3>
+      <p>Scholar number: 26U010126</p>
+    </div>
+    <div class="card">
+      <span class="label">Candidate two</span>
+      <h3>Geethesh Anumalasetty</h3>
+      <p>Scholar number: 26U010132</p>
+    </div>
+  </div>
+</section>
 
+<style>
+  .candidates { max-width: 720px; margin: 24px auto; padding: 0 16px; text-align: center; }
+  .course { font-weight: 600; letter-spacing: 1px; color: #555; margin-bottom: 12px; }
+  .cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .card { flex: 1 1 260px; background: #fff; border: 1px solid #e3e3e3; border-radius: 12px;
+          padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #2563eb; }
+  .card h3 { margin: 6px 0; font-size: 20px; }
+  .card p { margin: 0; color: #444; }
+</style>
 <html lang="en">
 <head>
 <meta charset="utf-8">
