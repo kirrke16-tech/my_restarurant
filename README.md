@@ -32,11 +32,37 @@ th{color:var(--mute);font-weight:600;font-size:12px}
 .good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
 .chip{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 9px;margin:2px;font-size:13px}
 details summary{cursor:pointer;color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+.wrap{max-width:860px;margin:0 auto;display:grid;gap:18px}
+.hero{text-align:center;padding:36px 8px 12px}.hero h1{font-size:34px;line-height:1.2;margin:0 0 10px}.hero p{color:var(--mute);font-size:18px;max-width:560px;margin:0 auto 22px}
+a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:13px 26px;border-radius:10px;font-weight:600}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.feat .card h3{margin:0 0 6px;font-size:16px}.feat .card p{margin:0;color:var(--mute);font-size:14px}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start}
+.steps li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 9px;color:var(--warn);margin-left:6px}
+.back{display:inline-block;color:var(--accent);text-decoration:none;font-size:14px;margin-bottom:6px}
 </style>
 </head>
 <body>
-<main>
-<div><h1>Attendance Tracker</h1><div id="cname" style="color:var(--mute);font-size:18px;font-weight:600"></div></div>
+<div id="home" class="wrap">
+<section class="hero"><h1>Attendance, done in seconds</h1><p>Type only the absent roll numbers. The whole class report, with every student’s attendance percentage, is ready instantly.</p><a class="btn" href="#tracker">Open the tracker</a></section>
+<section class="feat">
+<div class="card"><h3>Absent numbers only</h3><p>Enter who is missing, like 3, 7, 12-15. Everyone else is marked present.</p></div>
+<div class="card"><h3>Instant percentages</h3><p>See each student’s present days, absent days and attendance %, colour-coded.</p></div>
+<div class="card"><h3>Many classes</h3><p>Give each class its own name, roll list and records, and switch between them.</p></div>
+<div class="card"><h3>Download reports</h3><p>Export the full report as a CSV file for sharing or printing.</p></div>
+</section>
+<section class="card"><h2>How it works</h2>
+<ol class="steps"><li><div><b>Set up your class</b><br><span style="color:var(--mute)">Add the class name and number of students, and names if you like.</span></div></li>
+<li><div><b>Enter the absent numbers</b><br><span style="color:var(--mute)">Pick the date, type the absent roll numbers and save.</span></div></li>
+<li><div><b>Read the report</b><br><span style="color:var(--mute)">Check attendance percentages and spot students below 75%.</span></div></li></ol></section>
+<section class="card"><h2>Coming soon <span class="tag">planned</span></h2><p style="margin:0;color:var(--mute)">Students log in with their name and scan a QR code to mark their own attendance, with each code valid for only 5 seconds.</p></section>
+<p style="text-align:center;color:var(--mute);font-size:13px">Your data is saved in this browser on this device.</p>
+</div>
+
+<main id="app" hidden>
+<div><a class="back" href="#home">← Home</a><h1>Attendance Tracker</h1><div id="cname" style="color:var(--mute);font-size:18px;font-weight:600"></div></div>
 
 <section class="card">
 <div class="row"><div style="flex:2"><label for="cls">Select class</label><select id="cls"></select></div><div style="flex:0;display:flex;gap:8px"><button id="newC">+ New class</button><button class="ghost" id="delC">Delete class</button></div></div>
@@ -152,6 +178,8 @@ $("newC").onclick=()=>{const id="c"+Date.now();ALL.classes[ALL.current]=S;ALL.cl
 $("delC").onclick=e=>{const b=e.target;if(Object.keys(ALL.classes).length<2){say("You need at least one class.",1);return}
  if(b.dataset.armed){delete ALL.classes[ALL.current];const nx=Object.keys(ALL.classes)[0];ALL.current=nx;S=Object.assign(blank(),ALL.classes[nx]);ALL.classes[nx]=S;persist();b.dataset.armed="";b.textContent="Delete class";syncUI()}
  else{b.dataset.armed="1";b.textContent="Sure? Deletes all its data";setTimeout(()=>{b.dataset.armed="";b.textContent="Delete class"},3000)}};
+function route(){const t=location.hash==="#tracker";$("home").hidden=t;$("app").hidden=!t;window.scrollTo(0,0)}
+addEventListener("hashchange",route);route();
 fillClasses();render();
 </script>
 </body>
