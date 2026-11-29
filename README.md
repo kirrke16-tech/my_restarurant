@@ -1,6 +1,6 @@
 # Attendance_Tracker
 it display attendance of the class and its shows attendance percentage below 75%
-<!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="utf-8">
