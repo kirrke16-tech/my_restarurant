@@ -15,17 +15,7 @@ it display attendance of the class and its shows attendance percentage below 75%
     </div>
   </div>
 </section>
-
-<style>
-  .candidates { max-width: 720px; margin: 24px auto; padding: 0 16px; text-align: center; }
-  .course { font-weight: 600; letter-spacing: 1px; color: #555; margin-bottom: 12px; }
-  .cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-  .card { flex: 1 1 260px; background: #fff; border: 1px solid #e3e3e3; border-radius: 12px;
-          padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-  .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #2563eb; }
-  .card h3 { margin: 6px 0; font-size: 20px; }
-  .card p { margin: 0; color: #444; }
-</style>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -82,8 +72,8 @@ a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:n
 <div class="msg" id="smsg"></div><div id="sres"></div></section>
 <section class="card" id="prof"><h2>Professor login</h2>
 <p style="margin:0 0 10px;color:var(--mute)">Professors sign in here to take attendance and edit classes.</p>
-<button id="pgo">Professor login</button>
-<div id="lf" hidden style="margin-top:12px"><div class="row"><div><label for="pe">Email</label><input id="pe" type="email" autocomplete="username" placeholder="you@college.edu"></div><div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div><div style="flex:0"><button id="pin">Sign in</button></div></div><div style="font-size:13px;color:var(--mute);margin-top:6px" id="lh"></div></div>
+<button id="pgo">Professor login / Create account</button>
+<div id="lf" hidden style="margin-top:12px"><div class="row" style="margin-bottom:12px;gap:8px"><button type="button" class="ghost" id="tLogin" style="flex:1">Login</button><button type="button" class="ghost" id="tCreate" style="flex:1">Create an account</button></div><div class="row"><div><label for="pe">Email</label><input id="pe" type="email" autocomplete="username" placeholder="you@college.edu"></div><div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div><div id="cfw" hidden><label for="pw2">Confirm password</label><input id="pw2" type="password" autocomplete="new-password"></div><div style="flex:0"><button id="pin">Login</button></div></div><div style="font-size:13px;color:var(--mute);margin-top:6px" id="lh"></div></div>
 <div class="msg" id="pm"></div></section>
 <section class="feat">
 <div class="card"><h3>Absent numbers only</h3><p>Enter who is missing, like 26U010126, 26U010130. Everyone else is marked present.</p></div>
@@ -244,19 +234,33 @@ $("spw").onkeydown=$("se").onkeydown=e=>{if(e.key==="Enter")$("sin").click()};
 $("pgo").onclick=()=>{const m=$("pm");m.className="msg";m.textContent="";
  if(!READY){m.textContent="Checking your access. Please try again in a moment.";return}
  if(RO){m.textContent="This account does not have professor access. Ask the page owner to give you Editor access.";m.className="msg err";return}
- $("lf").hidden=false;loginMode();$("pe").focus()};
-function loginMode(){$("pin").textContent=AUTH?"Sign in":"Create account";$("lh").textContent=AUTH?"":"No professor account yet. Enter an email and a password (6+ characters) to create it."}
+ $("lf").hidden=false;loginMode(accts().length?"login":"create");$("pe").focus()};
+let MODE="login";
+const accts=()=>!AUTH?[]:Array.isArray(AUTH.users)?AUTH.users:(AUTH.email?[AUTH]:[]);
+function saveAuth(list){AUTH={users:list};const j=JSON.stringify(AUTH);try{localStorage.setItem("attendance_auth",j)}catch(x){}if(AUTHDOC)AUTHDOC.set({json:j}).catch(()=>{})}
+function loginMode(m){if(m)MODE=m;const c=MODE==="create";$("cfw").hidden=!c;$("pin").textContent=c?"Create account":"Login";
+ $("pw").autocomplete=c?"new-password":"current-password";
+ $("tLogin").style.cssText=c?"flex:1":"flex:1;background:var(--accent);color:#fff;border:0";
+ $("tCreate").style.cssText=c?"flex:1;background:var(--accent);color:#fff;border:0":"flex:1";
+ $("lh").textContent=c?"Choose an email and a password (6+ characters).":(accts().length?"":"No professor account yet. Tap \u201cCreate an account\u201d first.")}
+$("tLogin").onclick=()=>{$("pm").textContent="";loginMode("login")};
+$("tCreate").onclick=()=>{$("pm").textContent="";loginMode("create")};
 $("pin").onclick=async()=>{const m=$("pm"),e=$("pe").value.trim().toLowerCase(),pw=$("pw").value;m.className="msg err";
  if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent="Enter a valid email.";return}
  if(!pw){m.textContent="Enter your password.";return}
  try{
-  if(!AUTH){if(pw.length<6){m.textContent="Password must be at least 6 characters.";return}
-   const salt=crypto.getRandomValues(new Uint8Array(8)).join("");AUTH={email:e,salt,hash:await hx(salt+pw)};const j=JSON.stringify(AUTH);
-   try{localStorage.setItem("attendance_auth",j)}catch(x){}if(AUTHDOC)AUTHDOC.set({json:j}).catch(()=>{})}
-  else if(AUTH.email!==e||AUTH.hash!==await hx(AUTH.salt+pw)){m.textContent="Incorrect email or password.";return}
+  const list=accts().slice(),u=list.find(x=>x.email===e);
+  if(MODE==="create"){
+   if(u){m.textContent="An account with this email already exists. Please login.";return}
+   if(pw.length<6){m.textContent="Password must be at least 6 characters.";return}
+   if(pw!==$("pw2").value){m.textContent="Passwords do not match.";return}
+   const salt=crypto.getRandomValues(new Uint8Array(8)).join("");list.push({email:e,salt,hash:await hx(salt+pw)});saveAuth(list)}
+  else{
+   if(!u){m.textContent="No account found for this email. Tap \u201cCreate an account\u201d.";return}
+   if(u.hash!==await hx(u.salt+pw)){m.textContent="Incorrect email or password.";return}}
  }catch(x){m.textContent="Could not sign in on this browser.";return}
- AUTHED=true;$("pw").value="";m.textContent="";m.className="msg";$("lf").hidden=true;location.hash="#tracker";route()};
-$("pw").onkeydown=$("pe").onkeydown=e=>{if(e.key==="Enter")$("pin").click()};
+ AUTHED=true;$("pw").value="";$("pw2").value="";m.textContent="";m.className="msg";$("lf").hidden=true;location.hash="#tracker";route()};
+$("pw2").onkeydown=$("pw").onkeydown=$("pe").onkeydown=e=>{if(e.key==="Enter")$("pin").click()};
 function setRole(){document.body.classList.toggle("ro",RO);$("role").textContent=RO?"Student view · read-only":"Professor view · can edit"}
 function applyRemote(j){try{const p=JSON.parse(j);if(!p||!p.classes)return;const cur=RO&&p.classes[ALL.current]?ALL.current:p.current;ALL=p;ALL.current=p.classes[cur]?cur:Object.keys(p.classes)[0];S=mk(ALL.classes[ALL.current]);ALL.classes[ALL.current]=S;syncUI()}catch(e){}}
 setRole();
@@ -266,7 +270,7 @@ setRole();
   if(!db)return;
   RO=!((await user?.canEdit())??false);setRole();
   DOC=db.doc("app/state");AUTHDOC=db.doc("app/auth");SDB=db;
-  AUTHDOC.onSnapshot(s=>{if(s.exists&&s.data().json){try{AUTH=JSON.parse(s.data().json);loginMode()}catch(x){}}},()=>{});
+  AUTHDOC.onSnapshot(s=>{if(s.exists&&s.data().json){try{AUTH=JSON.parse(s.data().json);loginMode(MODE)}catch(x){}}},()=>{});
   const t=setTimeout(()=>say("Shared attendance can't be reached yet.",1),10000);
   DOC.onSnapshot(s=>{clearTimeout(t);if(!s.exists){if(RO)say("No attendance has been published yet.");return}const j=s.data().json;if(j&&j!==sent)applyRemote(j)},()=>{clearTimeout(t);say("Could not load shared attendance.",1)});
 }catch(e){}finally{READY=true;route()}})();
