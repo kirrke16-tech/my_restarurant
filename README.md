@@ -135,3 +135,5 @@ function drawCalls(){const el=$("calls");if(!el)return;el.innerHTML=CALLS.length
 setInterval(drawCalls,30000);
 render();tttNew();memNew();route();
 
+db.collection("orders").add({ table: 7, items: cart, total, status: "new", time: Date.now() });
+db.collection("calls").add({ table: 7, time: Date.now() }); // Call waiter button
