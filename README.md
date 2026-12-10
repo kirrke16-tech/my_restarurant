@@ -1,6 +1,5 @@
 this shows restaurant 
-@@ -0,0 +1,136 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spice Garden – Table menu</title>
 <meta name="claude:search" content="A restaurant table page opened from a QR code. Guests browse the menu, add dishes, see their bill with tax, and pay by UPI app, card or cash at the counter. While waiting they can play tic-tac-toe or a memory card game, and reveal the WiFi password. Guests can call a waiter to their table, and a separate owner dashboard lets the owner add or remove dishes, which then show on the customer page. Like a digital QR menu and ordering app.">
@@ -135,4 +134,4 @@ async function subCalls(){const db=await dbP;if(!db||unsub)return;unsub=db.colle
 function drawCalls(){const el=$("calls");if(!el)return;el.innerHTML=CALLS.length?CALLS.map(c=>`<div class="row"><span><b>Table ${esc(c.table)}</b> called ${Math.max(0,Math.round((Date.now()-c.at)/60000))} min ago</span><button data-done="${esc(c.id)}">Done</button></div>`).join(""):"No calls right now."}
 setInterval(drawCalls,30000);
 render();tttNew();memNew();route();
-</script></body></html>
+
