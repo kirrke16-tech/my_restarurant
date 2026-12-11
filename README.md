@@ -102,7 +102,7 @@ function renderBill() {
   const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
   $("cnt").hidden = count === 0; $("cnt").textContent = count;
   if (!count) $("bill").innerHTML = `<h2>Your bill</h2><div class="box"><p>No items yet. Add dishes from the menu.</p><button onclick="show('menu')">Open menu</button></div>`;
-  else $("bill").innerHTML = `<h2>Your bill</h2><div class="box">${Object.entries(cart).map(([name, qty]) => { const item = MENU.find(dish => dish[1] === name); return `<div class="row"><span>${esc(name)} × ${qty}</span><span>₹${item[2] * qty}</span></div>`; }).join("")}<div class="row note"><span>GST 5%</span><span>₹${gst}</span></div><div class="row tot"><span>Total</span><span>₹${total}</span></div></div><div class="box"><button class="wide" data-place="cash">Pay cash at the counter</button><button class="wide ghost" data-place="demo">Mark payment complete</button></div>`;
+  else $("bill").innerHTML = `<h2>Your bill</h2><div class="box">${Object.entries(cart).map(([name, qty]) => { const item = MENU.find(dish => dish[1] === name); return `<div class="row"><span>${esc(name)} × ${qty}</span><span>₹${item[2] * qty}</span></div>`; }).join("")}<div class="row note"><span>GST 5%</span><span>₹${gst}</span></div><div class="row tot"><span>Total</span><span>₹${total}</span></div></div><div class="box"><p class="note">Ordering and payments are not connected on this page yet. Please ask restaurant staff to place your order.</p><button class="wide" disabled>Ordering unavailable</button></div>`;
   $("bill").dataset.total = total;
 }
 function renderCartBar() {
@@ -121,11 +121,9 @@ document.body.addEventListener("click", event => {
   if (button.dataset.category) { category = button.dataset.category; renderMenu(); }
   else if (button.dataset.name) { const name = button.dataset.name; cart[name] = (cart[name] || 0) + Number(button.dataset.change); if (cart[name] <= 0) delete cart[name]; renderMenu(); }
   else if (button.dataset.t) show(button.dataset.t);
-  else if (button.dataset.place) { const total = Number($("bill").dataset.total); cart = {}; renderMenu(); $("bill").innerHTML = `<h2>Order ready</h2><div class="box"><p class="pw">Table ${TABLE}</p><p>Your order total was ₹${total}. Please collect it from the counter.</p><button onclick="show('menu')">Back to menu</button></div>`; }
 });
 $("q").oninput = event => { searchText = event.target.value; renderMenu(); };
-$("callw").onclick = () => { $("callmsg").textContent = "Your waiter call has been noted."; };
-let showW = false;
-function wifiDraw() { $("wbox").innerHTML = showW ? `<p>Network: <b>SpiceGarden_Guest</b></p><p class="pw">Guest@1234</p>` : `<p>Network: <b>SpiceGarden_Guest</b></p><button onclick="showW=true;wifiDraw()">Show WiFi password</button>`; }
+$("callw").onclick = () => { $("callmsg").textContent = "Waiter calls are not connected yet. Please ask staff directly."; };
+function wifiDraw() { $("wbox").innerHTML = `<p>Ask restaurant staff for the guest WiFi details.</p>`; }
 renderMenu(); wifiDraw();
 </script></body></html>
